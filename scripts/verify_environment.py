@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import platform
 import re
 import struct
@@ -140,6 +141,27 @@ def _files() -> list[Check]:
     return checks
 
 
+def _is_ci() -> bool:
+    """True on GitHub Actions and any runner that exports ``CI=true``."""
+    return any(
+        os.environ.get(name, "").strip().lower() == "true" for name in ("CI", "GITHUB_ACTIONS")
+    )
+
+
+def branch_is_acceptable(branch: str, *, in_ci: bool) -> bool:
+    """Decide whether the working tree sits somewhere a teammate may build.
+
+    A named branch always passes, as does ``""`` (an unborn repository with no
+    commits yet). ``"HEAD"`` means a detached checkout: GitHub Actions does that
+    on ``pull_request`` events because it checks out ``refs/pull/<n>/merge``, so
+    it passes on a runner and fails on a laptop, where a detached HEAD is almost
+    always an accident.
+    """
+    if branch == "HEAD":
+        return in_ci
+    return True
+
+
 def _git() -> list[Check]:
     def run(*args: str) -> str:
         try:
@@ -151,6 +173,8 @@ def _git() -> list[Check]:
         return completed.stdout.strip() if completed.returncode == 0 else ""
 
     branch = run("symbolic-ref", "--short", "HEAD") or run("rev-parse", "--abbrev-ref", "HEAD")
+    in_ci = _is_ci()
+    detached = branch == "HEAD"
     ignored = (
         subprocess.run(
             ["git", "check-ignore", "-q", ".env"], cwd=REPO_ROOT, capture_output=True, text=True
@@ -161,7 +185,14 @@ def _git() -> list[Check]:
         Check(
             "git repository", bool(run("rev-parse", "--git-dir")), f"branch={branch or 'unborn'}"
         ),
-        Check("default branch is main", branch in {"main", ""}, f"HEAD -> {branch or 'unborn'}"),
+        Check(
+            "on a named branch",
+            branch_is_acceptable(branch, in_ci=in_ci),
+            f"HEAD -> {branch or 'unborn'}"
+            + (" (detached, expected on CI)" if detached and in_ci else "")
+            + (" (detached)" if detached and not in_ci else ""),
+            "Check out a branch first: git switch <branch>  (detached HEAD is only expected on CI)",
+        ),
         Check(
             ".env is gitignored",
             ignored,

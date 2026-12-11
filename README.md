@@ -311,6 +311,7 @@ by runnable code, verified command output, or a test.
 
 | Read | For |
 | --- | --- |
+| [docs/01_Onboarding/codebase_jumpstart_guide.md](docs/01_Onboarding/codebase_jumpstart_guide.md) | **Start here.** What every file does, how the baseline logic works, and where to plug in Phase 1–4 work |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Branch, commit style, and the pre-submit command list |
 | [AGENTS.md](AGENTS.md) | Phase boundaries and non-goals that govern every change |
 | [docs/README.md](docs/README.md) | The full documentation map |
