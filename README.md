@@ -67,18 +67,34 @@ nothing is abbreviated.
 
 ### Prerequisites
 
-| Tool | Check it | Install |
-| --- | --- | --- |
-| **Git** | `git --version` | [git-scm.com](https://git-scm.com/downloads) |
-| **uv** | `uv --version` | Windows: `winget install --id astral-sh.uv -e` · macOS: `brew install uv` |
-| **64-bit Python 3.12** | `uv python install 3.12` | Managed by `uv` — see the note below |
+| Tool | Check it | Install | Needed for |
+| --- | --- | --- | --- |
+| **Git** | `git --version` | [git-scm.com](https://git-scm.com/downloads) | **Required now (Phase 0)** |
+| **uv** | `uv --version` | Windows: `winget install --id astral-sh.uv -e` · macOS: `brew install uv` | **Required now (Phase 0)** |
+| **64-bit Python 3.12** | `uv python install 3.12` | Managed by `uv` — see the note below | **Required now (Phase 0)** |
+| **VS Code** | `code --version` | Windows: `winget install --id Microsoft.VisualStudioCode -e` · [code.visualstudio.com](https://code.visualstudio.com/download) | **Recommended IDE** |
+| **Docker Desktop** | `docker --version` | [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/) — on Windows, enable **WSL2** first | **Phase 1+ (local DB — not needed for Phase 0)** |
 
-After installing `uv`, **open a new terminal** so `PATH` refreshes.
+After installing `Git`, `uv`, or `VS Code`, **open a new terminal** so `PATH`
+refreshes and the new command is found.
 
 > **Why `uv python install 3.12` matters.** `uv` downloads and manages its own
 > **isolated 64-bit interpreter** and builds a repo-local `.venv` from it. You do
 > not need to touch your system Python, and you will not hit 32-bit Python or
 > Anaconda conflicts — the `.venv` is entirely self-contained.
+
+> **VS Code extensions & interpreter tip.** Install the **Python**, **Pylance**
+> and **Ruff** extensions, then run your setup script (or `uv sync`) **once** so
+> `.venv` exists. After that, open the Command Palette —
+> `Ctrl+Shift+P` (Windows/Linux) or `Cmd+Shift+P` (macOS) — and choose
+> **Python: Select Interpreter**, then pick:
+>
+> - `.venv\Scripts\python.exe` on Windows
+> - `.venv/bin/python` on macOS / Linux
+>
+> That points IntelliSense, linting and the debug runner at the same isolated
+> environment the command line uses. If `.venv` is missing from the list, run
+> `uv sync` first — VS Code only discovers an interpreter that already exists.
 
 ### Option A — Windows Command Prompt (`cmd`)
 
@@ -290,9 +306,6 @@ uv run ruff check . && uv run pytest -q
 Then push your branch and open a **Pull Request** for review. Paste the real
 command output in the PR description — a claim is only accepted when it is backed
 by runnable code, verified command output, or a test.
-
-Do not commit, push, or open a PR unless the work was asked for in the current
-request.
 
 **Where to go next:**
 
