@@ -1,0 +1,111 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "clinova-ai"
+version = "0.1.0"
+description = "Clinova AI - Clinical Research & Drug Intelligence Agent (Phase 0: fixture-backed, transport-neutral scaffold)"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Clinova AI Contributors" }]
+keywords = ["clinical-research", "drug-intelligence", "retrieval", "fastapi", "agent"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# Phase 0 core: everything below is importable and exercised by the test suite.
+# No model-provider, vector-database or driver package appears here on purpose:
+# those live in optional extras that Phase 0 declares but never installs.
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.5",
+  "sqlalchemy>=2.0",
+  "alembic>=1.14",
+  "httpx>=0.27",
+  "streamlit>=1.40",
+]
+
+[project.optional-dependencies]
+# Phase 1 (data): live ingestion + pgvector storage. Declared, NOT installed in Phase 0.
+data = [
+  "psycopg[binary]>=3.2",
+  "pgvector>=0.3",
+]
+# Phase 2 (agent): live model adapter + LangGraph runtime. Declared, NOT installed in Phase 0.
+agent = [
+  "langgraph>=0.2",
+  "langchain-core>=0.3",
+  "langchain-groq>=0.2",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "ruff>=0.8",
+  "mypy>=1.13",
+]
+
+[project.scripts]
+clinova = "app.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not integration'"
+markers = [
+  "unit: fast in-process tests",
+  "contract: schema and HTTP surface conformance",
+  "safety: guardrail, PHI and mode-boundary assertions",
+  "integration: requires external services (Phase 1+; deselected by default)",
+]
+# Any escalation to DeprecationWarning is a stop sign. The one exception is
+# Starlette's TestClient notice about the httpx/httpx2 packaging split: it is a
+# third-party migration advisory (and, despite its name, a UserWarning subclass),
+# not a defect in this repository - so it is silenced rather than ignored by luck.
+filterwarnings = [
+  "error::DeprecationWarning",
+  "ignore:.*starlette\\.testclient.*:UserWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF"]
+ignore = ["B008"]  # FastAPI dependency-inventory in defaults is idiomatic here
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = "app.contracts"
+strict = true
+
+[[tool.mypy.overrides]]
+module = "app.config"
+strict = true
+
+[[tool.mypy.overrides]]
+module = "scripts.*"
+ignore_errors = true

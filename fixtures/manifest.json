@@ -1,0 +1,39 @@
+{
+  "corpus_id": "clinova-t2d-fixture",
+  "version": "0.1.0",
+  "indication": "type_2_diabetes",
+  "corpus_class": "synthetic_curated",
+  "authoritative": false,
+  "generated_on": "2026-12-12",
+  "contains_phi": false,
+  "contains_real_trial_outcomes": false,
+  "files": {
+    "studies.json": [
+      "STD-MOCK-001",
+      "STD-MOCK-002",
+      "STD-MOCK-003",
+      "STD-MOCK-004",
+      "STD-MOCK-005",
+      "STD-MOCK-006"
+    ],
+    "labels.json": [
+      "LBL-MET-001",
+      "LBL-SEM-001"
+    ]
+  },
+  "notes": "Authored for this repository to exercise retrieval, citation and guardrail code paths offline. Study ids use the MOCK-NCT- namespace so they can never be confused with registered ClinicalTrials.gov identifiers, and every study carries results_provenance=not_evaluated with a null outcome_summary, so no trial result is asserted anywhere in this corpus. Drug-label text is written in generic language and shaped like the openFDA drug-label JSON so that the Phase 1 adapter can populate the same contract; it is not transcribed label copy and is not clinical guidance. Contains no patient data and no PHI.",
+  "field_dictionary": {
+    "studies.json": {
+      "study_id": "MOCK-NCT-<6 digits>; synthetic namespace",
+      "results_provenance": "not_evaluated in every Phase 0 record",
+      "outcome_summary": "always null while results_provenance=not_evaluated",
+      "is_synthetic": "always true"
+    },
+    "labels.json": {
+      "set_id": "SET-SYN-<drug>-<n>; synthetic set identifier mirroring openFDA set_id",
+      "evidence_id": "LBL-<drug>-<n>; citation key used by EvidenceCitation",
+      "source": "synthetic_openfda_shape",
+      "is_synthetic": "always true"
+    }
+  }
+}

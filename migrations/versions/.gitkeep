@@ -1,0 +1,3 @@
+# Phase 0 ships no Alembic revision. The first one lands in Phase 1 together
+# with the Bronze/Silver/Gold tables; `alembic history` returning nothing here is
+# the expected state, not a broken setup.

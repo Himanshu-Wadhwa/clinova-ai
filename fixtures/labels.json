@@ -1,0 +1,28 @@
+[
+  {
+    "evidence_id": "LBL-MET-001",
+    "set_id": "SET-SYN-MET-001",
+    "drug_name": "metformin",
+    "indication_class": "type_2_diabetes",
+    "indications_and_usage": "Metformin is a biguanide presented here as the usual first-line pharmacologic option for adults with type 2 diabetes, used alongside diet and physical activity, and is commonly continued unless renal function or tolerability requires review. This wording is authored for retrieval testing and is not transcribed label copy.",
+    "warnings": "Metformin tolerability is dominated by gastrointestinal intolerance, which is the dose-limiting practical issue most often raised for the biguanide class. The class-level caution attached to metformin concerns lactic acidosis in the presence of significant renal impairment or acute dehydration, which is why renal function review is treated as a standing prerequisite rather than a one-off check. Not clinical guidance.",
+    "mechanism_of_action": "Metformin reduces hepatic glucose production and improves peripheral insulin sensitivity; it is classified as a biguanide rather than an insulin secretagogue, which is why hypoglycaemia is not usually the central concern with metformin alone.",
+    "dosage_form": "oral tablet, immediate and extended release (synthetic description)",
+    "source": "synthetic_openfda_shape",
+    "is_synthetic": true,
+    "ingested_at": "2026-12-12T00:00:00+00:00"
+  },
+  {
+    "evidence_id": "LBL-SEM-001",
+    "set_id": "SET-SYN-SEM-001",
+    "drug_name": "semaglutide",
+    "indication_class": "type_2_diabetes",
+    "indications_and_usage": "Semaglutide is a glucagon-like peptide 1 receptor agonist represented here as an option added when metformin alone does not reach agreed targets, and as an agent whose class is frequently discussed where weight or cardiovascular risk factors also shape the treatment choice. This wording is authored for retrieval testing and is not transcribed label copy.",
+    "warnings": "Semaglutide tolerability centres on gradual dose escalation to limit nausea. The class-level caution attached to semaglutide and other GLP-1 receptor agonists concerns a thyroid C-cell tumour signal observed in rodent studies, which is why personal or family history of the relevant thyroid syndromes is flagged before use. Not clinical guidance.",
+    "mechanism_of_action": "Semaglutide enhances glucose-dependent insulin secretion, suppresses postprandial glucagon and slows gastric emptying; it is an incretin mimetic, distinct from the biguanide mechanism used by metformin.",
+    "dosage_form": "subcutaneous injection and oral tablet (synthetic description)",
+    "source": "synthetic_openfda_shape",
+    "is_synthetic": true,
+    "ingested_at": "2026-12-12T00:00:00+00:00"
+  }
+]

@@ -1,0 +1,51 @@
+# Local-only infrastructure for Clinova AI.
+#
+# Phase 0: `docker compose config --quiet` validates this file and nothing is
+# started. FixtureService reads JSON from disk, so the API runs without it.
+# Phase 1: `docker compose up -d db` provisions pgvector, then DATABASE_URL in
+# .env points Alembic and app.data.db at it.
+#
+# The `db` image is intentionally NOT pulled during Phase 0 verification.
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: clinova-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: clinova
+      POSTGRES_USER: clinova
+      POSTGRES_PASSWORD: clinova
+    ports:
+      - "54328:5432"
+    volumes:
+      - clinova-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clinova -d clinova"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: clinova-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_MODE: fixture
+      LOG_LEVEL: INFO
+      PORT: "8000"
+      # Phase 1 un-comment (and add the same line to .env):
+      # DATABASE_URL: postgresql+psycopg://clinova:clinova@db:5432/clinova
+    ports:
+      - "8000:8000"
+    profiles:
+      # Kept behind a profile so `docker compose up` in Phase 0 cannot start a
+      # container that implies a live data path exists.
+      - serve
+
+volumes:
+  clinova-pgdata:
