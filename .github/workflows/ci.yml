@@ -79,14 +79,19 @@ jobs:
       - name: Smoke test
         run: uv run python scripts/smoke_test.py
 
-      - name: Environment verification
-        run: uv run python scripts/verify_environment.py
-
       - name: Alembic scaffold is loadable and has no revisions yet
         run: uv run alembic -c migrations/alembic.ini history
 
       - name: Compose definition validates
         run: docker compose config --quiet
+
+      - name: Create local .env from template
+        # The setup scripts do this on a dev machine; verify_environment.py
+        # requires the file, and it must never be committed (guarded above).
+        run: cp .env.example .env
+
+      - name: Environment verification
+        run: uv run python scripts/verify_environment.py
 
       - name: Upload test report artifact
         if: always()
