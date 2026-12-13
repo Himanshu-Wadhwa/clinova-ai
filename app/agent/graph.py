@@ -8,7 +8,7 @@ unprovable claim. What is real here is the control structure Phase 2 inherits:
 * a cycle guard so a tool is never re-run with the same argument;
 * explicit ``legs_used`` / ``legs_skipped`` accounting for retrieval;
 * an **extractive** answer - every clinical sentence is verbatim corpus text, so
-  the pipeline cannot hallucinate a finding.
+  the pipeline cannot hallucinate a finding. 
 """
 
 from __future__ import annotations

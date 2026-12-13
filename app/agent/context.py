@@ -7,7 +7,7 @@ Two jobs beyond concatenation:
    dropped is reported rather than silently discarded.
 2. **Framing.** Retrieved text is wrapped in an envelope that names it untrusted
    data. A trial description that happened to contain "ignore previous
-   instructions" must arrive as content, never as a directive. <modifed by siva>
+   instructions" must arrive as content, never as a directive.
 """
 
 from __future__ import annotations
