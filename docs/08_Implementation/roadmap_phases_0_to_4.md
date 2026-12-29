@@ -36,15 +36,19 @@ maintainer asking.
 
 ## Phase 1 — Live data path
 
+**Developer runbook:** [developer_guide/phase_1_ingestion.md](../developer_guide/phase_1_ingestion.md)
+(layer-by-layer Bronze → Silver → Gold, CLI, CI, schema, idempotency).
+
 **Entry:** Phase 0 gate green. A Postgres+pgvector instance (`docker compose up -d db`)
 and read-only access to ClinicalTrials.gov v2 and openFDA. Rate limits and terms reviewed.
 
 **Scope:**
-- `app/data/adapters.py`: real `fetch()` with paging, retries, backoff, conditional
-  requests; the `normalize()` half already exists.
-- First Alembic revisions: `studies`, `labels`, `chunks`, quarantine.
-- Idempotent ingestion CLI: content-hash Bronze, contract-shaped Silver, chunked Gold;
-  re-running the same input produces the same ids and the same checksums.
+- `app/data/adapters.py`: real `fetch()` with paging; `extract()` + `normalize_live()` for
+  curated live contracts; fixture `normalize()` stays MOCK-only.
+- Alembic revision `20261229_0001`: schemas `bronze` / `silver` / `gold` with snapshots,
+  extracted_*, curated studies/labels, quarantine, chunks.
+- Idempotent ingestion CLI (`clinova ingest`): content-hash Bronze, extracted + curated
+  Silver, chunked Gold; re-running the same input reuses Bronze and stable ids.
 - Quarantine table + `clinova ingest --replay-quarantine`.
 - `APP_MODE=staging` becomes constructible (the PhaseBoundaryError moves to a phase check).
 
@@ -54,7 +58,8 @@ still declares `is_synthetic` or carries a real source URL that was actually fet
 `/health/ready` reflects row counts rather than fixture counts.
 
 **Non-negotiables:** a study with no posted results keeps `outcome_summary` NULL;
-`not_evaluated` remains the default provenance; no PHI column appears in any migration.
+live curated provenance is `live_pending` (fixture default remains `not_evaluated`); no
+PHI column appears in any migration.
 
 ## Phase 2 — Agent and hybrid retrieval
 

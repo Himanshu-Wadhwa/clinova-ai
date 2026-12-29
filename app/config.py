@@ -69,7 +69,7 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = Field(default=8000, ge=1, le=65535)
 
-    #: Empty in Phase 0. A URL here never gets connected to until Phase 1.
+    #: Empty in Phase 0. Phase 1 ingest / Alembic require a Postgres+pgvector URL.
     database_url: str = ""
     session_backend: SessionBackend = "memory"
 
@@ -77,6 +77,15 @@ class Settings(BaseSettings):
 
     #: Optional override so the Streamlit UI can target a running API.
     api_base_url: str = ""
+
+    #: Bounded ingest caps so a first Neon/local load stays demo-sized.
+    ingest_ct_page_size: int = Field(default=10, ge=1, le=100)
+    ingest_ct_max_pages: int = Field(default=2, ge=1, le=50)
+    ingest_fda_limit: int = Field(default=5, ge=1, le=100)
+    #: TLS verify for public source fetches. Set false only behind a corporate
+    #: SSL-inspecting proxy when the org CA is not in the Python trust store.
+    #: GitHub Actions must keep the default (true).
+    ingest_ssl_verify: bool = True
 
     @field_validator("app_mode", mode="before")
     @classmethod

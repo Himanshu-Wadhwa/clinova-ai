@@ -1,8 +1,10 @@
 # Clinova AI — documentation map
 
-Phase 0 is the only phase that is built and verified in this repository. Where a
-document describes a later phase, it says so in the first lines and points at the
-code that currently refuses with `PhaseBoundaryError`.
+Phase 0 (fixture chat path) remains the offline, CI-verified demo surface. Phase 1
+adds the live **ingest write path** (Bronze → Silver → Gold into Postgres); the
+operator runbook lives under [developer_guide](developer_guide/README.md). Where a
+document describes a later phase that is not yet executable, it says so up front and
+points at the code that currently refuses with `PhaseBoundaryError`.
 
 | Section | Read it for |
 |---|---|
@@ -17,6 +19,7 @@ code that currently refuses with `PhaseBoundaryError`.
 | [09_Deployment](09_Deployment/lifecycle_and_targets.md) | Container lifecycle, Cloud Run vs Streamlit fallback |
 | [10_Squad_Collaboration](10_Squad_Collaboration/workstreams_and_review.md) | Workstreams, git workflow, review rules |
 | [11_Demo_and_Submission](11_Demo_and_Submission/demo_script_and_uat_checklist.md) | Five-minute demo script and the UAT checklist |
+| [developer_guide](developer_guide/README.md) | Phase 1 ingest execution: layer-by-layer Bronze/Silver/Gold runbook |
 | [ADRs](ADRs/ADR-001_fixture_first_transport_neutral_service.md) | Seven accepted decisions with their consequences for later phases |
 
 ## How claims are backed

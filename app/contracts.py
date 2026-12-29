@@ -147,6 +147,63 @@ class DrugLabelRecord(_Frozen):
     ingested_at: str = Field(default_factory=utc_now_iso)
 
 
+class LiveStudyRecord(_Frozen):
+    """Registry study landed from ClinicalTrials.gov v2 (never MOCK-NCT)."""
+
+    evidence_id: str = Field(min_length=1)
+    study_id: str = Field(min_length=1)
+    title: str = Field(min_length=1)
+    condition: str = Field(min_length=1)
+    intervention: str = Field(min_length=1)
+    phase: str | None = None
+    status: str = "live_pending"
+    sponsor: str | None = None
+    start_year: int | None = Field(default=None, ge=1900, le=2100)
+    completion_year: int | None = Field(default=None, ge=1900, le=2100)
+    description: str = Field(min_length=1)
+    eligibility: str = ""
+    tags: list[str] = Field(default_factory=list)
+    results_provenance: ResultsProvenance = "live_pending"
+    outcome_summary: str | None = None
+    source: str = "clinicaltrials_gov_v2"
+    is_synthetic: Literal[False] = False
+    source_url: str | None = None
+
+    @field_validator("study_id")
+    @classmethod
+    def _real_nct_namespace(cls, value: str) -> str:
+        if not value.startswith("NCT"):
+            raise ValueError("live study ids must be ClinicalTrials.gov NCT identifiers")
+        if value.startswith("MOCK-NCT-"):
+            raise ValueError("live studies must not use the MOCK-NCT- fixture namespace")
+        return value
+
+    @model_validator(mode="after")
+    def _no_fabricated_outcome(self) -> LiveStudyRecord:
+        if self.outcome_summary is not None:
+            raise ValueError(
+                "live ingest must not map outcome_summary until results are explicitly evaluated"
+            )
+        return self
+
+
+class LiveDrugLabelRecord(_Frozen):
+    """Drug label landed from a real openFDA fetch."""
+
+    evidence_id: str = Field(min_length=1)
+    set_id: str = Field(min_length=1)
+    drug_name: str = Field(min_length=1)
+    indication_class: str = "type_2_diabetes"
+    indications_and_usage: str = Field(min_length=1)
+    warnings: str = Field(min_length=1)
+    mechanism_of_action: str = ""
+    dosage_form: str = ""
+    source: Literal["openfda_labels"] = "openfda_labels"
+    is_synthetic: Literal[False] = False
+    source_url: str | None = None
+    ingested_at: str = Field(default_factory=utc_now_iso)
+
+
 class FixtureManifest(_Frozen):
     """Self-describing header for the bundled corpus."""
 
@@ -290,6 +347,8 @@ def contract_schemas() -> dict[str, dict[str, Any]]:
     models: list[type[BaseModel]] = [
         StudyRecord,
         DrugLabelRecord,
+        LiveStudyRecord,
+        LiveDrugLabelRecord,
         FixtureManifest,
         EvidenceCitation,
         Chunk,

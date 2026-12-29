@@ -114,13 +114,19 @@ request path, and migrated in Phase 1/3.
 
 ## Bronze / Silver / Gold
 
-The ingestion ladder Phase 1 will run, expressed with the helpers that already exist:
+Phase 1 execution (CLI, CI, idempotency, quarantine replay, and layer-by-layer write
+behaviour) is documented in
+[developer_guide/phase_1_ingestion.md](../developer_guide/phase_1_ingestion.md).
 
-| Tier | Name | Contents | Phase 0 code today |
+The ingestion ladder Phase 1 runs, expressed with the helpers in code:
+
+| Tier | Schema.table | Contents | Code |
 |---|---|---|---|
-| Bronze | raw | Verbatim provider payload + `fetched_at`, content-addressed by `content_sha256(payload)` | [IngestionPipeline.bronze()](../../app/data/ingestion.py) returns a `RawSnapshot` with the sha256 |
-| Silver | normalised | Provider JSON → contract-shaped rows, one row per record, quarantine for anything that fails validation | `IngestionPipeline.silver()` + `adapters.normalize()` |
-| Gold | queryable | `StudyRecord` / `DrugLabelRecord` → heading-prefixed `Chunk`s + BM25 (and pgvector in Phase 2) | `FixtureCorpus._build_chunks()`, `index()` |
+| Bronze | `bronze.snapshots` | Verbatim provider payload + `fetched_at`, content-hashed | [IngestionPipeline.bronze()](../../app/data/ingestion.py) |
+| Silver (extracted) | `silver.extracted_studies`, `silver.extracted_labels` | Flattened fields **before** curated checks | `adapters.extract()` |
+| Silver (curated) | `silver.studies`, `silver.labels` | Live contracts after validation | `adapters.normalize_live()` |
+| Silver (failures) | `silver.quarantine` | Rejected extracts / curated checks | quarantine path |
+| Gold | `gold.chunks` | Heading-prefixed retrieval chunks (+ BM25; pgvector in Phase 2) | `IngestionPipeline.gold()` |
 
 Idempotency is a property of the tier design, not a flag: the Bronze key is the content
 hash, the Gold chunk id is `{doc_id}#{ordinal}`, so re-running ingestion over unchanged
