@@ -221,9 +221,7 @@ class OpenFdaAdapter:
         settings = get_settings()
         limit = settings.ingest_fda_limit
         # Prefer indication-scoped search; ``query`` is the generic name seed.
-        search = (
-            f'indications_and_usage:"type 2 diabetes" AND openfda.generic_name:"{query}"'
-        )
+        search = f'indications_and_usage:"type 2 diabetes" AND openfda.generic_name:"{query}"'
         params = {"search": search, "limit": limit}
         url = f"{self.base_url}?{urlencode(params)}"
         with _http_client() as client:
@@ -238,7 +236,8 @@ class OpenFdaAdapter:
         return [item for item in results if isinstance(item, dict)]
 
     def extract(self, raw: Mapping[str, Any]) -> dict[str, Any]:
-        openfda = raw.get("openfda") if isinstance(raw.get("openfda"), Mapping) else {}
+        openfda_raw = raw.get("openfda")
+        openfda: Mapping[str, Any] = openfda_raw if isinstance(openfda_raw, Mapping) else {}
         set_id = str(raw.get("set_id") or "").strip()
         generics = openfda.get("generic_name") or []
         brands = openfda.get("brand_name") or []

@@ -229,6 +229,8 @@ class IngestionPipeline:
 
     def __init__(self, source: str) -> None:
         self.source = source
+        self._last_quarantined = 0
+        self._last_extracted_ok = 0
 
     def bronze(self, payload: bytes | str | dict[str, Any] | list[Any]) -> RawSnapshot:
         from datetime import UTC, datetime
@@ -307,7 +309,7 @@ class IngestionPipeline:
             try:
                 extracted = adapter.extract(item)
                 extracted_ok += 1
-            except Exception as exc:  # noqa: BLE001 - still persist a stub extract
+            except Exception as exc:
                 extract_error = str(exc)
                 quarantined += 1
                 self._quarantine(item, f"extract failed: {exc}")
@@ -326,12 +328,12 @@ class IngestionPipeline:
             try:
                 record = adapter.normalize_live(extracted)
                 curated.append(record.model_dump())
-            except Exception as exc:  # noqa: BLE001 - quarantine, do not guess
+            except Exception as exc:
                 quarantined += 1
                 self._quarantine(item, f"curated validation failed: {exc}")
 
-        self._last_quarantined = quarantined  # type: ignore[attr-defined]
-        self._last_extracted_ok = extracted_ok  # type: ignore[attr-defined]
+        self._last_quarantined = quarantined
+        self._last_extracted_ok = extracted_ok
         return curated
 
     def gold(self, rows: list[dict[str, Any]]) -> list[Chunk]:
@@ -451,63 +453,63 @@ class IngestionPipeline:
 
         with session_scope() as session:
             if kind == "study":
-                existing = session.scalar(
+                existing_study = session.scalar(
                     select(ExtractedStudyRow).where(
                         ExtractedStudyRow.bronze_sha256 == bronze_sha256,
                         ExtractedStudyRow.record_ordinal == ordinal,
                     )
                 )
-                row = existing or ExtractedStudyRow(
+                study_row = existing_study or ExtractedStudyRow(
                     bronze_sha256=bronze_sha256,
                     record_ordinal=ordinal,
                 )
-                row.source = self.source
-                row.study_id = str(extracted.get("study_id") or "")
-                row.evidence_id = str(extracted.get("evidence_id") or "")
-                row.title = str(extracted.get("title") or "")
-                row.condition = str(extracted.get("condition") or "")
-                row.condition_raw = str(extracted.get("condition_raw") or "")
-                row.intervention = str(extracted.get("intervention") or "")
-                row.description = str(extracted.get("description") or "")
-                row.eligibility = str(extracted.get("eligibility") or "")
-                row.phase = extracted.get("phase")
-                row.status = str(extracted.get("status") or "")
-                row.sponsor = extracted.get("sponsor")
-                row.start_year = extracted.get("start_year")
-                row.completion_year = extracted.get("completion_year")
-                row.source_url = extracted.get("source_url")
-                row.has_results = 1 if extracted.get("has_results") else 0
-                row.extract_ok = extract_ok
-                row.extract_error = (extract_error or "")[:2000] or None
-                row.extracted_json = payload_json
-                session.add(row)
+                study_row.source = self.source
+                study_row.study_id = str(extracted.get("study_id") or "")
+                study_row.evidence_id = str(extracted.get("evidence_id") or "")
+                study_row.title = str(extracted.get("title") or "")
+                study_row.condition = str(extracted.get("condition") or "")
+                study_row.condition_raw = str(extracted.get("condition_raw") or "")
+                study_row.intervention = str(extracted.get("intervention") or "")
+                study_row.description = str(extracted.get("description") or "")
+                study_row.eligibility = str(extracted.get("eligibility") or "")
+                study_row.phase = extracted.get("phase")
+                study_row.status = str(extracted.get("status") or "")
+                study_row.sponsor = extracted.get("sponsor")
+                study_row.start_year = extracted.get("start_year")
+                study_row.completion_year = extracted.get("completion_year")
+                study_row.source_url = extracted.get("source_url")
+                study_row.has_results = 1 if extracted.get("has_results") else 0
+                study_row.extract_ok = extract_ok
+                study_row.extract_error = (extract_error or "")[:2000] or None
+                study_row.extracted_json = payload_json
+                session.add(study_row)
             else:
-                existing = session.scalar(
+                existing_label = session.scalar(
                     select(ExtractedLabelRow).where(
                         ExtractedLabelRow.bronze_sha256 == bronze_sha256,
                         ExtractedLabelRow.record_ordinal == ordinal,
                     )
                 )
-                row = existing or ExtractedLabelRow(
+                label_row = existing_label or ExtractedLabelRow(
                     bronze_sha256=bronze_sha256,
                     record_ordinal=ordinal,
                 )
-                row.source = self.source
-                row.set_id = str(extracted.get("set_id") or "")
-                row.evidence_id = str(extracted.get("evidence_id") or "")
-                row.drug_name = str(extracted.get("drug_name") or "")
-                row.indication_class = str(
+                label_row.source = self.source
+                label_row.set_id = str(extracted.get("set_id") or "")
+                label_row.evidence_id = str(extracted.get("evidence_id") or "")
+                label_row.drug_name = str(extracted.get("drug_name") or "")
+                label_row.indication_class = str(
                     extracted.get("indication_class") or "type_2_diabetes"
                 )
-                row.indications_and_usage = str(extracted.get("indications_and_usage") or "")
-                row.warnings = str(extracted.get("warnings") or "")
-                row.mechanism_of_action = str(extracted.get("mechanism_of_action") or "")
-                row.dosage_form = str(extracted.get("dosage_form") or "")
-                row.source_url = extracted.get("source_url")
-                row.extract_ok = extract_ok
-                row.extract_error = (extract_error or "")[:2000] or None
-                row.extracted_json = payload_json
-                session.add(row)
+                label_row.indications_and_usage = str(extracted.get("indications_and_usage") or "")
+                label_row.warnings = str(extracted.get("warnings") or "")
+                label_row.mechanism_of_action = str(extracted.get("mechanism_of_action") or "")
+                label_row.dosage_form = str(extracted.get("dosage_form") or "")
+                label_row.source_url = extracted.get("source_url")
+                label_row.extract_ok = extract_ok
+                label_row.extract_error = (extract_error or "")[:2000] or None
+                label_row.extracted_json = payload_json
+                session.add(label_row)
 
     def _quarantine(self, item: dict[str, Any], reason: str) -> None:
         from app.data.adapters import ADAPTER_VERSION, dumps_canonical

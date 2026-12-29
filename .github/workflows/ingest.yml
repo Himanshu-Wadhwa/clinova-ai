@@ -3,6 +3,11 @@ name: ingest
 # Daily (and on-demand) Bronze → Silver → Gold load into the hosted Postgres
 # (Neon / Cloud SQL / etc.). Credentials live only in GitHub Secrets — never
 # in the repository. Offline `ci.yml` stays separate and fixture-only.
+#
+# Run from feature_development (or any branch that contains this file):
+#   Actions → ingest → Run workflow → select branch
+#   gh workflow run ingest.yml --ref feature_development
+# Keep workflow_dispatch for manual checks; schedule only fires on the default branch.
 
 on:
   schedule:
@@ -24,6 +29,16 @@ on:
         required: true
         default: false
         type: boolean
+  # Temporary: exercise ingest on the feature branch after Phase 1 lands.
+  # Safe to remove after merge; keep workflow_dispatch.
+  push:
+    branches: [feature_development]
+    paths:
+      - "app/data/**"
+      - "migrations/**"
+      - ".github/workflows/ingest.yml"
+      - "pyproject.toml"
+      - "uv.lock"
 
 permissions:
   contents: read

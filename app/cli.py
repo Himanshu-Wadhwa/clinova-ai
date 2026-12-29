@@ -155,33 +155,33 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
     else:
         sources = [args.source]
 
-    reports = []
+    reports: list[dict[str, object]] = []
     for source in sources:
         pipeline = IngestionPipeline(source)
         if args.replay_quarantine:
-            report = pipeline.replay_quarantine()
+            result = pipeline.replay_quarantine()
         elif source == ClinicalTrialsGovV2Adapter.source:
             fetched = ClinicalTrialsGovV2Adapter().fetch("Type 2 Diabetes Mellitus")
-            report = pipeline.run(fetched)
+            result = pipeline.run(fetched)
         else:
             # Seed drugs from the fixture corpus scope.
             openfda = OpenFdaAdapter()
             fetched = []
             for drug in ("metformin", "semaglutide"):
                 fetched.extend(openfda.fetch(drug))
-            report = pipeline.run(fetched)
-        reports.append(asdict(report))
+            result = pipeline.run(fetched)
+        reports.append(asdict(result))
 
     if args.json:
         print(json.dumps({"reports": reports}, indent=2, sort_keys=True))
     else:
-        for report in reports:
+        for payload in reports:
             print(
-                f"{report['source']}: bronze_reused={report['bronze_reused']} "
-                f"extracted={report.get('extracted_ok', 0)} "
-                f"curated={report['silver_ok']} quarantined={report['silver_quarantined']} "
-                f"chunks={report['gold_chunks']} "
-                f"studies={report['studies_upserted']} labels={report['labels_upserted']}"
+                f"{payload['source']}: bronze_reused={payload['bronze_reused']} "
+                f"extracted={payload.get('extracted_ok', 0)} "
+                f"curated={payload['silver_ok']} quarantined={payload['silver_quarantined']} "
+                f"chunks={payload['gold_chunks']} "
+                f"studies={payload['studies_upserted']} labels={payload['labels_upserted']}"
             )
     return 0
 

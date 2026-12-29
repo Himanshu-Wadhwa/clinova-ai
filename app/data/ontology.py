@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from typing import Any
 
 _T2D_MARKERS = (
     "type 2 diabetes",
@@ -60,13 +61,10 @@ def normalise_intervention(names: list[str]) -> str:
     return cleaned[0].lower().replace(" ", "_")[:512]
 
 
-def year_from_date_struct(value: dict | str | None) -> int | None:
+def year_from_date_struct(value: dict[str, Any] | str | None) -> int | None:
     if value is None:
         return None
-    if isinstance(value, dict):
-        raw = str(value.get("date") or "")
-    else:
-        raw = str(value)
+    raw = str(value.get("date") or "") if isinstance(value, dict) else str(value)
     match = re.match(r"^(\d{4})", raw.strip())
     if not match:
         return None
