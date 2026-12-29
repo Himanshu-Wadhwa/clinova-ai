@@ -30,7 +30,8 @@ if str(REPO_ROOT) not in sys.path:
 
 os.environ["APP_MODE"] = "fixture"
 os.environ["SESSION_BACKEND"] = "memory"
-os.environ.pop("DATABASE_URL", None)
+# Empty string overrides a developer .env so unit tests never open Neon/local DB.
+os.environ["DATABASE_URL"] = ""
 os.environ.pop("GROQ_API_KEY", None)
 
 from app.config import Settings, reset_settings_cache  # noqa: E402

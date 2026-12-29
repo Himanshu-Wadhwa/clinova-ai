@@ -4,6 +4,7 @@ clinova info                 resolved settings, corpus and usage counters
 clinova fixtures stats       corpus composition and checksums
 clinova ask "<question>"     one grounded answer, printed with citations
 clinova serve                run the API on the configured host/port
+clinova ingest               Phase 1 Bronze/Silver/Gold load into Postgres
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
+from dataclasses import asdict
 
 from app import __version__
 from app.config import ClinovaError, get_settings
@@ -57,6 +59,21 @@ def _build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--port", type=int, default=None)
     serve.add_argument("--reload", action="store_true")
     serve.set_defaults(_handler=_cmd_serve)
+
+    ingest = sub.add_parser("ingest", help="fetch public sources into Postgres (Phase 1)")
+    ingest.add_argument(
+        "--source",
+        choices=("all", "clinicaltrials_gov_v2", "openfda_labels"),
+        default="all",
+        help="which adapter to run",
+    )
+    ingest.add_argument(
+        "--replay-quarantine",
+        action="store_true",
+        help="re-process quarantine rows instead of fetching",
+    )
+    ingest.add_argument("--json", action="store_true", help="emit machine-readable reports")
+    ingest.set_defaults(_handler=_cmd_ingest)
 
     return parser
 
@@ -121,6 +138,51 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     print(f"clinova API ({settings.app_mode} mode) on http://{host}:{port}")
     print("  GET  /health/live   GET /health/ready   POST /v1/chat (needs Idempotency-Key)")
     uvicorn.run("app.api:app", host=host, port=port, reload=args.reload, log_level="info")
+    return 0
+
+
+def _cmd_ingest(args: argparse.Namespace) -> int:
+    from app.data.adapters import ClinicalTrialsGovV2Adapter, OpenFdaAdapter
+    from app.data.db import resolve_database_url
+    from app.data.ingestion import IngestionPipeline
+
+    # Fail fast with the Phase 1 pointer when DATABASE_URL is unset.
+    resolve_database_url()
+
+    sources: list[str]
+    if args.source == "all":
+        sources = [ClinicalTrialsGovV2Adapter.source, OpenFdaAdapter.source]
+    else:
+        sources = [args.source]
+
+    reports = []
+    for source in sources:
+        pipeline = IngestionPipeline(source)
+        if args.replay_quarantine:
+            report = pipeline.replay_quarantine()
+        elif source == ClinicalTrialsGovV2Adapter.source:
+            fetched = ClinicalTrialsGovV2Adapter().fetch("Type 2 Diabetes Mellitus")
+            report = pipeline.run(fetched)
+        else:
+            # Seed drugs from the fixture corpus scope.
+            openfda = OpenFdaAdapter()
+            fetched = []
+            for drug in ("metformin", "semaglutide"):
+                fetched.extend(openfda.fetch(drug))
+            report = pipeline.run(fetched)
+        reports.append(asdict(report))
+
+    if args.json:
+        print(json.dumps({"reports": reports}, indent=2, sort_keys=True))
+    else:
+        for report in reports:
+            print(
+                f"{report['source']}: bronze_reused={report['bronze_reused']} "
+                f"extracted={report.get('extracted_ok', 0)} "
+                f"curated={report['silver_ok']} quarantined={report['silver_quarantined']} "
+                f"chunks={report['gold_chunks']} "
+                f"studies={report['studies_upserted']} labels={report['labels_upserted']}"
+            )
     return 0
 
 

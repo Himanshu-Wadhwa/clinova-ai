@@ -80,8 +80,12 @@ jobs:
       - name: Smoke test
         run: uv run python scripts/smoke_test.py
 
-      - name: Alembic scaffold is loadable and has no revisions yet
-        run: uv run alembic -c migrations/alembic.ini history
+      - name: Alembic history is loadable (medallion schema revision present)
+        run: |
+          set -euo pipefail
+          history="$(uv run alembic -c migrations/alembic.ini history)"
+          echo "${history}"
+          echo "${history}" | grep -q "20261229_0001"
 
       - name: Compose definition validates
         run: docker compose config --quiet

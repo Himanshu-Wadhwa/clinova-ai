@@ -43,6 +43,8 @@ pytestmark = pytest.mark.contract
 CONTRACT_NAMES = {
     "StudyRecord",
     "DrugLabelRecord",
+    "LiveStudyRecord",
+    "LiveDrugLabelRecord",
     "FixtureManifest",
     "EvidenceCitation",
     "Chunk",
