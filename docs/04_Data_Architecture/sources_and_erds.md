@@ -114,7 +114,11 @@ request path, and migrated in Phase 1/3.
 
 ## Bronze / Silver / Gold
 
-The ingestion ladder Phase 1 will run, expressed with the helpers that already exist:
+Phase 1 execution (CLI, CI, idempotency, quarantine replay, and layer-by-layer write
+behaviour) is documented in
+[developer_guide/phase_1_ingestion.md](../developer_guide/phase_1_ingestion.md).
+
+The ingestion ladder Phase 1 runs, expressed with the helpers in code:
 
 | Tier | Schema.table | Contents | Code |
 |---|---|---|---|
